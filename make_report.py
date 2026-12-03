@@ -1,5 +1,8 @@
+
+    
+  
 from pathlib import Path
-import json, pandas as pd, numpy as np
+import json, re, pandas as pd, numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -21,7 +24,14 @@ def main():
     if df.empty:
         print("Нет завершённых измерений. Сначала запустите эксперименты.")
         return
-    df.to_csv(out/"all_results.csv",index=False)
+    # Keep the complete export for reproducibility, and write a compact
+    # companion file with the same per-request metrics but without generated
+    # response text.  This avoids very large CSV files while retaining the
+    # original all_results.csv unchanged.
+    df.to_csv(out/"all_results.csv", index=False)
+    df.drop(columns=["text"], errors="ignore").to_csv(
+        out/"all_results_no_text.csv", index=False
+    )
     if "condition" in df:
         summary=df.groupby("condition").agg(
             n=("request_id","count"),prompt_tokens_median=("prompt_tokens","median"),
@@ -30,11 +40,31 @@ def main():
             tpot_median=("tpot_s","median"),tpot_min=("tpot_s","min"),tpot_max=("tpot_s","max"),
             e2e_median=("e2e_s","median"),e2e_min=("e2e_s","min"),e2e_max=("e2e_s","max"))
         summary.to_csv(out/"condition_summary.csv")
-        e1=summary[summary.index.astype(str).str.startswith("prompt_tokens=")]
+        # Conditions are strings (e.g. "prompt_tokens=16384"), so the
+        # groupby result is lexicographically sorted by default.  Parse the
+        # requested length and sort numerically before drawing the connected
+        # median/error-bar points; otherwise 16384 is placed between 1024 and 256.
+        e1=summary[
+            summary.index.astype(str).str.fullmatch(r"prompt_tokens=\d+")
+        ].copy()
         if len(e1):
-            x=[int(str(i).split("=")[1]) for i in e1.index]
-            plt.figure(); plt.errorbar(x,e1.ttft_median,yerr=[e1.ttft_median-e1.ttft_min,e1.ttft_max-e1.ttft_median],fmt="o-")
-            plt.xscale("log",base=2); plt.xlabel("Input prompt length (requested book tokens)")
+            e1["requested_prompt_tokens"] = [
+                int(re.fullmatch(r"prompt_tokens=(\d+)", str(condition)).group(1))
+                for condition in e1.index
+            ]
+            e1 = e1.sort_values("requested_prompt_tokens", kind="stable")
+            e1.to_csv(out/"exp1_ttft_summary.csv")
+            x=e1["requested_prompt_tokens"].to_numpy(dtype=int)
+            y=e1.ttft_median.to_numpy(dtype=float)
+            yerr=np.vstack([
+                (e1.ttft_median-e1.ttft_min).to_numpy(dtype=float),
+                (e1.ttft_max-e1.ttft_median).to_numpy(dtype=float),
+            ])
+            plt.figure()
+            plt.errorbar(x,y,yerr=yerr,fmt="o-",capsize=3)
+            plt.xscale("log",base=2)
+            plt.xticks(x, [str(v) for v in x])
+            plt.xlabel("Input prompt length (requested book tokens)")
             plt.ylabel("TTFT, s"); plt.title("Experiment 1: prompt length vs TTFT")
             plt.tight_layout(); plt.savefig(out/"exp1_ttft.png",dpi=160); plt.close()
         e2=summary[summary.index.astype(str).str.startswith("output_tokens=")]
@@ -61,3 +91,4 @@ def main():
     print(f"Generated report artifacts: {out}")
 
 if __name__=="__main__": main()
+
