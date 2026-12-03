@@ -1,0 +1,42 @@
+experiment: lr1_llm_serving
+model: Qwen/Qwen3-4B-Instruct-2507
+endpoint: endpoint.yaml
+tokenizer: Qwen/Qwen3-4B-Instruct-2507
+device_profile: gpu
+temperature: 0.0
+top_p: 1.0
+seed: 0
+ignore_eos: true
+limits:
+  ttft_p90_s: 2.0
+  tpot_median_s: 0.1
+exp1:
+  prompt_lengths:
+  - 256
+  - 1024
+  - 4096
+  - 8192
+  - 16384
+  output_tokens: 16
+  repeats: 5
+  cache_prompt_tokens: 8192
+exp2:
+  prompt_tokens: 1024
+  output_lengths:
+  - 16
+  - 64
+  - 256
+  - 1024
+  repeats: 5
+exp3:
+  prompt_tokens: 1024
+  output_tokens: 128
+  concurrency:
+  - 1
+  - 2
+  - 4
+  - 8
+  - 16
+  - 32
+  requests_per_client_factor: 4
+  minimum_requests: 16
