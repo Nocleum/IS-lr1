@@ -1,0 +1,10 @@
+.venv/
+utils/
+__pycache__/
+.pytest_cache/
+runs/
+mlartifacts/
+mlflow.db
+data/pride_and_prejudice.txt
+server/logs/*.log
+*.pyc

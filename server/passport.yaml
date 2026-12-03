@@ -1,0 +1,21 @@
+hardware:
+  gpu: NVIDIA GeForce RTX 5070 Ti
+  vram_gb: 16
+  cpu: Ryzen 7 7800x3D 
+  system_ram_gb: 32
+server:
+  name: vLLM
+  version: 0.34.0
+  command: bash server/start_vllm.sh
+  dtype: half
+  max_model_len: 27500
+  gpu_memory_utilization: 0.92
+  prefix_caching: enabled_by_default; disabled_for_exp1
+model:
+  id: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554
+  weights: FP16
+  estimated_weight_memory_gb: 7.64
+  kv_cache_bytes_per_token_estimate: 147456
+  kv_cache_tokens_from_log: 30186
+  max_concurrency_from_log: 1.10
