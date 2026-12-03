@@ -2,7 +2,8 @@ from pathlib import Path
 import hashlib, json, requests
 from transformers import AutoTokenizer
 
-URL = "https://www.gutenberg.org/cache/epub/1342/pg1342.txt"
+# URL = "https://www.gutenberg.org/cache/epub/1342/pg1342.txt"
+URL = "https://raw.githubusercontent.com/GITenberg/Pride-and-Prejudice_1342/refs/heads/master/1342.txt"
 MODEL = "Qwen/Qwen3-4B-Instruct-2507"
 
 def main():
@@ -16,7 +17,7 @@ def main():
     manifest = {
         "dataset": "Pride and Prejudice",
         "author": "Jane Austen",
-        "source": "Project Gutenberg eBook #1342",
+        "source": "GITenberg/Pride-and-Prejudice_1342",
         "url": URL,
         "public_domain": True,
         "file": path.name,

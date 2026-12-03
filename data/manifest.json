@@ -1,0 +1,12 @@
+{
+  "dataset": "Pride and Prejudice",
+  "author": "Jane Austen",
+  "source": "GITenberg/Pride-and-Prejudice_1342",
+  "url": "https://raw.githubusercontent.com/GITenberg/Pride-and-Prejudice_1342/refs/heads/master/1342.txt",
+  "public_domain": true,
+  "file": "pride_and_prejudice.txt",
+  "bytes": 717602,
+  "sha256": "441e778a4297bfc944dc254810e8ded3134cfb0e36d73eef6bb312b4ffd74d6a",
+  "tokenizer": "Qwen/Qwen3-4B-Instruct-2507",
+  "tokenizer_vocab_size": 151669
+}
